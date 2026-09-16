@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Pendaftaran Surat Kuasa - PA Sekayu</title>
+<style>
+:root{--primary:#14532d;--primary2:#166534;--bg:#f4f7f5;--card:#fff;--text:#1f2937;--muted:#6b7280;--danger:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,var(--primary),#0f766e);color:white;padding:22px 28px;box-shadow:0 2px 8px #0002}
+header h1{margin:0 0 5px;font-size:24px}header p{margin:0;opacity:.9}
+.container{max-width:1250px;margin:24px auto;padding:0 16px}
+.card{background:var(--card);border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:0 3px 14px #0000000d;border:1px solid #e5e7eb}
+h2{font-size:18px;margin:0 0 18px;color:var(--primary)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+label{font-weight:700;font-size:13px;margin-bottom:6px;display:block}
+input,select{width:100%;padding:11px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;outline:none}
+input:focus,select:focus{border-color:var(--primary2);box-shadow:0 0 0 3px #1665341a}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+button{border:0;border-radius:8px;padding:10px 15px;font-weight:700;cursor:pointer}
+.primary{background:var(--primary2);color:white}.secondary{background:#e5e7eb;color:#111827}.danger{background:#fee2e2;color:var(--danger)}.blue{background:#dbeafe;color:#1d4ed8}
+.toolbar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input{max-width:380px}
+.table-wrap{overflow:auto;border:1px solid #e5e7eb;border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:950px;background:white}
+th,td{padding:11px 10px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:13px;vertical-align:top}
+th{background:#f0fdf4;color:#14532d;position:sticky;top:0}
+.badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:12px;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat{background:white;border-radius:12px;padding:16px;border:1px solid #e5e7eb}.stat small{color:var(--muted)}.stat strong{display:block;font-size:26px;margin-top:5px;color:var(--primary)}
+.modal{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;padding:20px;z-index:5}
+.modal-box{background:white;border-radius:14px;max-width:800px;width:100%;padding:24px;max-height:90vh;overflow:auto}
+.close{float:right;background:#eee}
+@media(max-width:700px){.grid,.stats{grid-template-columns:1fr}header h1{font-size:20px}}
+@media print{
+body{background:white}.no-print,header,.stats{display:none!important}.card{box-shadow:none;border:0;padding:0}.table-wrap{border:0}table{min-width:0;font-size:10px}th,td{padding:6px}.print-title{display:block!important}
+}
+.print-title{display:none;text-align:center;margin:10px 0 18px}.print-title h2{margin:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>APLIKASI PENDAFTARAN SURAT KUASA</h1>
+  <p>Pengadilan Agama Sekayu — pencatatan, pencarian, pengeditan, dan pencetakan data surat kuasa</p>
+</header>
+
+<div class="container">
+  <div class="stats no-print">
+    <div class="stat"><small>Total Surat Kuasa</small><strong id="total">0</strong></div>
+    <div class="stat"><small>Terdaftar Tahun Ini</small><strong id="tahunIni">0</strong></div>
+    <div class="stat"><small>Nomor Register Berikutnya</small><strong id="nextNo">1</strong></div>
+  </div>
+
+  <section class="card no-print">
+    <h2 id="formTitle">Tambah Pendaftaran Surat Kuasa</h2>
+    <form id="form">
+      <input type="hidden" id="editId">
+      <div class="grid">
+        <div>
+          <label>Nomor Register</label>
+          <input id="nomor" type="number" min="1" required placeholder="Otomatis" readonly>
+          <small id="nomorHelp" style="color:#6b7280;display:block;margin-top:5px">Nomor dibuat otomatis sesuai urutan.</small>
+        </div>
+        <div>
+          <label>Tanggal Register</label>
+          <input id="tanggal" type="date" required>
+        </div>
+        <div>
+          <label>Nomor Surat Kuasa</label>
+          <input id="nomorSurat" readonly>
+          <small style="color:#6b7280;display:block;margin-top:5px">Format otomatis: 123/SK/IX/2026/PA.Sky</small>
+        </div>
+        <div>
+          <label>Nomor Perkara</label>
+          <input id="nomorPerkara" required placeholder="Contoh: 123/Pdt.G/2026/PA.Sky">
+        </div>
+        <div>
+          <label>Nama Pemohon/Penggugat</label>
+          <input id="nama" required placeholder="Nama lengkap">
+        </div>
+        <div>
+          <label>Yang Menandatangani</label>
+          <input id="penandatangan" required placeholder="Nama pejabat/pihak yang menandatangani">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" type="submit" id="saveBtn">Simpan Data</button>
+        <button class="secondary" type="button" id="resetBtn">Batal / Reset</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="toolbar no-print">
+      <h2 style="margin:0">Daftar Pendaftaran</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="search" placeholder="Cari nomor, perkara, nama...">
+        <button class="blue" onclick="window.print()">Cetak</button>
+        <button class="secondary" onclick="exportCSV()">Export Excel/CSV</button>
+        <button class="danger" onclick="hapusSemua()">Hapus Semua</button>
+      </div>
+    </div>
+    <div class="print-title">
+      <h2>DAFTAR PENDAFTARAN SURAT KUASA</h2>
+      <div>Pengadilan Agama Sekayu</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No.</th><th>Tanggal Register</th><th>Nomor Surat Kuasa</th>
+            <th>Nomor Perkara</th><th>Nama Pemohon/Penggugat</th>
+            <th>Yang Menandatangani</th><th class="no-print">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="modal">
+ <div class="modal-box">
+  <button class="close" onclick="tutupModal()">Tutup</button>
+  <h2>Data Surat Kuasa</h2>
+  <div id="detail"></div>
+ </div>
+</div>
+
+<script>
+// --- URL WEB APP GOOGLE APPS SCRIPT ---
+// Ganti teks di bawah dengan URL deployment Web App Google Apps Script Anda
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz4dO9rs4l2mnPecJWB8q42M33L8Ys3_OZAYZhMsR_XBjoqUGeqtKORt0SvtRhxig/exec';
+
+const KEY='pa_sekayu_surat_kuasa_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'[]');
+
+const $=id=>document.getElementById(id);
+function today(){
+  const d=new Date(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+const romanMonths=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+function nextNumberForYear(year){
+  const nums=data.filter(x=>String(x.tanggal||'').startsWith(year+'-')).map(x=>Number(x.nomor)||0);
+  return nums.length ? Math.max(...nums)+1 : 1;
+}
+function makeSuratNumber(n,tanggal){
+  if(!tanggal)return '';
+  const d=new Date(tanggal+'T00:00:00');
+  return `${n}/SK/${romanMonths[d.getMonth()+1]}/${d.getFullYear()}/PA.Sky`;
+}
+function updateAutoFields(){
+  const n=$('nomor').value;
+  const t=$('tanggal').value;
+  $('nomorSurat').value=makeSuratNumber(n,t);
+}
+
+// Fungsi Simpan Lokal Asli + Sinkronisasi ke Google Sheets
+function save(){
+  localStorage.setItem(KEY,JSON.stringify(data));
+  render();
+}
+
+function sendToGoogleSheet(item) {
+  if (WEB_APP_URL && WEB_APP_URL !== 'https://script.google.com/macros/s/AKfycbz4dO9rs4l2mnPecJWB8q42M33L8Ys3_OZAYZhMsR_XBjoqUGeqtKORt0SvtRhxig/exec') {
+    fetch(WEB_APP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(item)
+    }).catch(err => console.error('Gagal mengirim ke Google Sheets:', err));
+  }
+}
+
+function formatDate(s){if(!s)return '';const [y,m,d]=s.split('-');return `${d}-${m}-${y}`;}
+function resetForm(){
+  $('form').reset();$('editId').value='';
+  $('formTitle').textContent='Tambah Pendaftaran Surat Kuasa';
+  $('saveBtn').textContent='Simpan Data';
+  $('nomor').readOnly=true;
+  $('nomorHelp').textContent='Nomor dibuat otomatis sesuai urutan.';
+  $('tanggal').value=today();
+  $('nomor').value=nextNumberForYear(new Date().getFullYear());
+  $('nomorSurat').readOnly=true;
+  updateAutoFields();
+}
+function render(){
+  const q=$('search').value.toLowerCase().trim();
+  const rows=data.filter(x=>Object.values(x).join(' ').toLowerCase().includes(q))
+    .sort((a,b)=>Number(a.nomor)-Number(b.nomor));
+  $('tbody').innerHTML=rows.length?rows.map(x=>`
+    <tr>
+      <td><span class="badge">${x.nomor}</span></td>
+      <td>${formatDate(x.tanggal)}</td>
+      <td>${esc(x.nomorSurat)}</td>
+      <td>${esc(x.nomorPerkara)}</td>
+      <td>${esc(x.nama)}</td>
+      <td>${esc(x.penandatangan)}</td>
+      <td class="no-print">
+        <button class="blue" onclick="lihat('${x.id}')">Lihat</button>
+        <button class="secondary" onclick="edit('${x.id}')">Edit</button>
+        <button class="danger" onclick="hapus('${x.id}')">Hapus</button>
+      </td>
+    </tr>`).join(''):`<tr><td colspan="7" class="empty">Belum ada data pendaftaran surat kuasa.</td></tr>`;
+  $('total').textContent=data.length;
+  const y=new Date().getFullYear();
+  $('tahunIni').textContent=data.filter(x=>String(x.tanggal).startsWith(y+'-')).length;
+  $('nextNo').textContent=nextNumberForYear(y);
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'} [c]));}
+
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const id=$('editId').value;
+  const item={
+    id:id||crypto.randomUUID(),
+    nomor:Number($('nomor').value),
+    tanggal:$('tanggal').value,
+    nomorSurat:makeSuratNumber(Number($('nomor').value),$('tanggal').value),
+    nomorPerkara:$('nomorPerkara').value.trim(),
+    nama:$('nama').value.trim(),
+    penandatangan:$('penandatangan').value.trim()
+  };
+  if(id){
+    const i=data.findIndex(x=>x.id===id);
+    data[i]=item;
+  }else{
+    data.push(item);
+  }
+  save();
+  sendToGoogleSheet(item); // Kirim data baru/edit ke Google Sheets
+  resetForm();
+  alert('Data berhasil disimpan.');
+});
+
+$('resetBtn').onclick=resetForm;
+$('tanggal').addEventListener('change',()=>{
+  if(!$('editId').value){
+    $('nomor').value=nextNumberForYear(new Date($('tanggal').value+'T00:00:00').getFullYear());
+  }
+  updateAutoFields();
+});
+
+function edit(id){
+ const x=data.find(a=>a.id===id);if(!x)return;
+ $('editId').value=x.id;
+ $('nomor').value=x.nomor;
+ $('tanggal').value=x.tanggal;
+ $('nomorSurat').value=makeSuratNumber(x.nomor,x.tanggal);
+ $('nomorPerkara').value=x.nomorPerkara;
+ $('nama').value=x.nama;
+ $('penandatangan').value=x.penandatangan;
+ $('formTitle').textContent='Edit Pendaftaran Surat Kuasa';
+ $('saveBtn').textContent='Simpan Perubahan';
+ $('nomor').readOnly=false;
+ $('nomorHelp').textContent='Nomor register dapat diperbaiki setelah data tersimpan.';
+ $('nomorSurat').readOnly=true;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+$('nomor').addEventListener('input',updateAutoFields);
+
+function hapus(id){
+ if(confirm('Hapus data surat kuasa ini?')){data=data.filter(x=>x.id!==id);save();resetForm();}
+}
+function hapusSemua(){
+ if(!data.length)return alert('Belum ada data.');
+ if(confirm('PERINGATAN: Semua data akan dihapus dari aplikasi ini. Lanjutkan?')){data=[];save();resetForm();}
+}
+function lihat(id){
+ const x=data.find(a=>a.id===id);if(!x)return;
+ $('detail').innerHTML=`<table style="min-width:0;width:100%">
+ <tr><th>Nomor Register</th><td>${esc(x.nomor)}</td></tr>
+ <tr><th>Tanggal Register</th><td>${formatDate(x.tanggal)}</td></tr>
+ <tr><th>Nomor Surat Kuasa</th><td>${esc(x.nomorSurat)}</td></tr>
+ <tr><th>Nomor Perkara</th><td>${esc(x.nomorPerkara)}</td></tr>
+ <tr><th>Nama Pemohon/Penggugat</th><td>${esc(x.nama)}</td></tr>
+ <tr><th>Yang Menandatangani</th><td>${esc(x.penandatangan)}</td></tr></table>`;
+ $('modal').style.display='flex';
+}
+function tutupModal(){$('modal').style.display='none'}
+function exportCSV(){
+ if(!data.length)return alert('Belum ada data untuk diekspor.');
+ const now=new Date();
+ const periode=prompt('Masukkan periode laporan (YYYY-MM) atau kosong untuk semua data:', `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`);
+ let rows=data;
+ if(periode && /^\d{4}-\d{2}$/.test(periode)){
+   rows=data.filter(x=>x.tanggal.startsWith(periode));
+ }
+ rows=[...rows].sort((a,b)=>new Date(a.tanggal)-new Date(b.tanggal)||Number(a.nomor)-Number(b.nomor));
+ if(!rows.length)return alert('Tidak ada data pada periode tersebut.');
+ const head=['No. Register','Tanggal Register','Nomor Surat Kuasa','Nomor Perkara','Nama Pemohon/Penggugat','Yang Menandatangani'];
+ const csv=[head,...rows.map(x=>[x.nomor,formatDate(x.tanggal),x.nomorSurat,x.nomorPerkara,x.nama,x.penandatangan])]
+   .map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download=`Laporan_Surat_Kuasa_${periode||'Semua_Data'}.csv`;
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+// Event listener pencarian
+$('search').addEventListener('input', render);
+
+resetForm();render();
+</script>
+</body>
+</html>
