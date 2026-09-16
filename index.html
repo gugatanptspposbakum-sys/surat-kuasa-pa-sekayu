@@ -131,7 +131,7 @@ body{background:white}.no-print,header,.stats{display:none!important}.card{box-s
 <script>
 // --- URL WEB APP GOOGLE APPS SCRIPT ---
 // Ganti teks di bawah dengan URL deployment Web App Google Apps Script Anda
-const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz4dO9rs4l2mnPecJWB8q42M33L8Ys3_OZAYZhMsR_XBjoqUGeqtKORt0SvtRhxig/exec';
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby2BjR6mAwQJr3zNkuLIAEsnm_6FrcVXx83EDpXjLU18lIKeGAA1M0eNLkyoKXMhogr/exec';
 
 const KEY='pa_sekayu_surat_kuasa_v1';
 let data=JSON.parse(localStorage.getItem(KEY)||'[]');
@@ -164,7 +164,7 @@ function save(){
 }
 
 function sendToGoogleSheet(item) {
-  if (WEB_APP_URL && WEB_APP_URL !== 'https://script.google.com/macros/s/AKfycbz4dO9rs4l2mnPecJWB8q42M33L8Ys3_OZAYZhMsR_XBjoqUGeqtKORt0SvtRhxig/exec') {
+  if (WEB_APP_URL && WEB_APP_URL !== 'https://script.google.com/macros/s/AKfycby2BjR6mAwQJr3zNkuLIAEsnm_6FrcVXx83EDpXjLU18lIKeGAA1M0eNLkyoKXMhogr/exec') {
     fetch(WEB_APP_URL, {
       method: 'POST',
       mode: 'no-cors',
